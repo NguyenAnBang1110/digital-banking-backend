@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the stack and wait until it is healthy
+        run: docker compose up --build --wait --wait-timeout 180
+      - name: Readiness must be UP, including the database
+        run: |
+          body=$(curl -fsS http://localhost:8080/actuator/health/readiness)
+          echo "$body"
+          echo "$body" | jq -e '.status == "UP" and .components.db.status == "UP"'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs

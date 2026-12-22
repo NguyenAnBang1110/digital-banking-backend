@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: digital-banking-backend
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:banking}
+    username: ${DB_USER:banking}
+    password: ${DB_PASSWORD:banking}
+
+management:
+  endpoint:
+    health:
+      show-components: always
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
